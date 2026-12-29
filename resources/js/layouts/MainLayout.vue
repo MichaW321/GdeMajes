@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import '../../css/main-layout.css'
+import { defineProps } from 'vue'
 
 const page = usePage()
 const path = computed(() => page.url.split('?')[0])
