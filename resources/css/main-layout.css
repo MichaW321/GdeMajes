@@ -199,3 +199,41 @@ body {
         display: block;
     }
 }
+
+.logo {
+    flex-shrink: 0;
+}
+
+.header-inner {
+    column-gap: .75rem;
+}
+
+.status {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+}
+
+.live-badge {
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.live-dot {
+    flex-shrink: 0;
+}
+
+.live-street {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+    .header-inner {
+        column-gap: 2rem;
+    }
+
+    .status {
+        flex: 0 1 auto;
+    }
+}

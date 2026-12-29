@@ -1,8 +1,11 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3'
+import { Link, router, usePage } from '@inertiajs/vue3'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import '../../css/main-layout.css'
-import { defineProps } from 'vue'
+
+defineProps({
+    street:String,
+})
 
 const page = usePage()
 const path = computed(() => page.url.split('?')[0])
@@ -24,11 +27,45 @@ const tick = () => {
     })
 }
 
+//time
 onMounted(() => {
     tick()
-    timer = setInterval(tick, 1000)
+    timer = setInterval(tick, 1000)    
 })
 onUnmounted(() => clearInterval(timer))
+
+//location
+
+let watchId
+let last=null;
+let lastSent=0;
+
+const distance = (a, b) => {
+    const dLat = (a.lat - b.lat) * 111320
+    const dLng = (a.lng - b.lng) * 111320 * Math.cos(a.lat * Math.PI / 180)
+    return Math.hypot(dLat, dLng)
+}
+
+onMounted(() => {
+    watchId = navigator.geolocation?.watchPosition(({ coords }) => {
+        const newCoords = { lat: coords.latitude, lng: coords.longitude }
+
+        if (coords.accuracy > 500) return
+        if (Date.now() - lastSent < 30000) return
+        if (last && distance(last, newCoords) < 100) return
+
+        last = newCoords
+        lastSent = Date.now()
+
+        router.post('/location', newCoords, {
+            preserveState: true,
+            preserveScroll: true,
+        })
+    }, console.warn, { enableHighAccuracy: true })
+})
+
+onUnmounted(() => navigator.geolocation?.clearWatch(watchId))
+
 </script>
 
 <template>
@@ -60,7 +97,7 @@ onUnmounted(() => clearInterval(timer))
                 <div class="status">
                     <span class="live-badge">
                         <span class="live-dot"></span>
-                        UŽIVO · NIŠ · {{ time }}
+                        UŽIVO · {{ page.props.street ?? 'NIŠ' }} · {{ time }}
                     </span>
                     <span class="location">📍 Niš, Centar</span>
                 </div>

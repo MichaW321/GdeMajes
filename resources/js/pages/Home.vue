@@ -4,7 +4,7 @@ import MainLayout from '@/layouts/MainLayout.vue'
 </script>
 
 <template>
-    <MainLayout location:location>
+    <MainLayout :street="street">
 
     </MainLayout>
 </template>
